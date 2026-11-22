@@ -1,0 +1,66 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>나의 하루 플래너</title>
+<style>
+body {
+  background: #f3efff;
+  font-family: sans-serif;
+  padding: 20px;
+}
+.container {
+  background: white;
+  padding: 20px;
+  border-radius: 20px;
+  max-width: 450px;
+  margin: auto;
+}
+h1 { color: #8065db; }
+input {
+  padding: 12px;
+  width: 65%;
+  box-sizing: border-box;
+}
+button {
+  padding: 12px;
+  background: #8065db;
+  color: white;
+  border: none;
+  border-radius: 8px;
+}
+li { padding: 12px; }
+</style>
+</head>
+<body>
+<div class="container">
+<h1>🌷 나의 하루 플래너</h1>
+<p>오늘도 멋진 하루를 시작해요!</p>
+
+<input id="task" placeholder="할 일을 입력하세요">
+<button onclick="addTask()">추가</button>
+
+<h3>📝 오늘의 할 일</h3>
+<ul id="list"></ul>
+</div>
+
+<script>
+function addTask() {
+  let input = document.getElementById("task");
+  if (!input.value.trim()) return;
+
+  let li = document.createElement("li");
+  li.textContent = input.value;
+
+  li.onclick = function() {
+    li.style.textDecoration = "line-through";
+  };
+
+  document.getElementById("list").appendChild(li);
+  input.value = "";
+}
+</script>
+</body>
+</html>
