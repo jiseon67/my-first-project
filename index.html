@@ -1,66 +1,147 @@
-
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 하루 플래너</title>
-<style>
-body {
-  background: #f3efff;
-  font-family: sans-serif;
-  padding: 20px;
-}
-.container {
-  background: white;
-  padding: 20px;
-  border-radius: 20px;
-  max-width: 450px;
-  margin: auto;
-}
-h1 { color: #8065db; }
-input {
-  padding: 12px;
-  width: 65%;
-  box-sizing: border-box;
-}
-button {
-  padding: 12px;
-  background: #8065db;
-  color: white;
-  border: none;
-  border-radius: 8px;
-}
-li { padding: 12px; }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>나의 하루 플래너</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f3efff;
+      padding: 30px 15px;
+    }
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      background: white;
+      padding: 28px;
+      border-radius: 25px;
+    }
+    h1 { color: #8065db; }
+    .input-area {
+      display: flex;
+      gap: 6px;
+    }
+    input {
+      flex: 1;
+      min-width: 0;
+      padding: 15px;
+      font-size: 16px;
+    }
+    button {
+      padding: 12px;
+      background: #8065db;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+    }
+    li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 0;
+      font-size: 17px;
+    }
+    li span {
+      flex: 1;
+      overflow-wrap: anywhere;
+    }
+    .done {
+      text-decoration: line-through;
+      color: gray;
+    }
+    .delete {
+      background: #e36b75;
+    }
+  </style>
 </head>
 <body>
-<div class="container">
-<h1>🌷 나의 하루 플래너</h1>
-<p>오늘도 멋진 하루를 시작해요!</p>
+  <div class="container">
+    <h1>🌷 나의 하루 플래너</h1>
+    <p>오늘도 멋진 하루를 시작해요!</p>
 
-<input id="task" placeholder="할 일을 입력하세요">
-<button onclick="addTask()">추가</button>
+    <div class="input-area">
+      <input id="task" placeholder="할 일을 입력하세요">
+      <button onclick="addTask()">추가</button>
+    </div>
 
-<h3>📝 오늘의 할 일</h3>
-<ul id="list"></ul>
-</div>
+    <h2>📝 오늘의 할 일</h2>
+    <ul id="list"></ul>
+  </div>
 
-<script>
-function addTask() {
-  let input = document.getElementById("task");
-  if (!input.value.trim()) return;
+  <script>
+    let tasks = JSON.parse(
+      localStorage.getItem("myTasks") || "[]"
+    );
 
-  let li = document.createElement("li");
-  li.textContent = input.value;
+    function saveTasks() {
+      localStorage.setItem(
+        "myTasks",
+        JSON.stringify(tasks)
+      );
+    }
 
-  li.onclick = function() {
-    li.style.textDecoration = "line-through";
-  };
+    function addTask() {
+      const input = document.getElementById("task");
+      const text = input.value.trim();
 
-  document.getElementById("list").appendChild(li);
-  input.value = "";
-}
-</script>
+      if (!text) {
+        alert("할 일을 입력해주세요!");
+        return;
+      }
+
+      tasks.push({
+        text: text,
+        done: false
+      });
+
+      input.value = "";
+      saveTasks();
+      showTasks();
+    }
+
+    function toggleTask(index) {
+      tasks[index].done = !tasks[index].done;
+      saveTasks();
+      showTasks();
+    }
+
+    function deleteTask(index) {
+      if (confirm("이 할 일을 삭제할까요?")) {
+        tasks.splice(index, 1);
+        saveTasks();
+        showTasks();
+      }
+    }
+
+    function showTasks() {
+      const list = document.getElementById("list");
+      list.innerHTML = "";
+
+      tasks.forEach((task, index) => {
+        const li = document.createElement("li");
+
+        const check = document.createElement("input");
+        check.type = "checkbox";
+        check.checked = task.done;
+        check.onchange = () => toggleTask(index);
+
+        const span = document.createElement("span");
+        span.textContent = task.text;
+        if (task.done) span.className = "done";
+
+        const del = document.createElement("button");
+        del.textContent = "삭제";
+        del.className = "delete";
+        del.onclick = () => deleteTask(index);
+
+        li.append(check, span, del);
+        list.appendChild(li);
+      });
+    }
+
+    showTasks();
+  </script>
 </body>
 </html>
