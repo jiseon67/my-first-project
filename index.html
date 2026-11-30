@@ -1,147 +1,152 @@
+
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>나의 하루 플래너</title>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      background: #f3efff;
-      padding: 30px 15px;
-    }
-    .container {
-      max-width: 600px;
-      margin: 0 auto;
-      background: white;
-      padding: 28px;
-      border-radius: 25px;
-    }
-    h1 { color: #8065db; }
-    .input-area {
-      display: flex;
-      gap: 6px;
-    }
-    input {
-      flex: 1;
-      min-width: 0;
-      padding: 15px;
-      font-size: 16px;
-    }
-    button {
-      padding: 12px;
-      background: #8065db;
-      color: white;
-      border: none;
-      border-radius: 8px;
-      font-size: 15px;
-    }
-    li {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 12px 0;
-      font-size: 17px;
-    }
-    li span {
-      flex: 1;
-      overflow-wrap: anywhere;
-    }
-    .done {
-      text-decoration: line-through;
-      color: gray;
-    }
-    .delete {
-      background: #e36b75;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>나의 하루 플래너</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f3efff;
+  padding: 30px 15px;
+}
+.container {
+  max-width: 600px;
+  margin: auto;
+  background: white;
+  padding: 28px;
+  border-radius: 25px;
+}
+h1 { color: #8065db; }
+.input-area {
+  display: flex;
+  gap: 6px;
+}
+input {
+  flex: 1;
+  min-width: 0;
+  padding: 15px;
+  font-size: 16px;
+}
+button {
+  background: #8065db;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  padding: 12px;
+  cursor: pointer;
+}
+ul { padding-left: 22px; }
+li {
+  margin: 18px 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  overflow-wrap: anywhere;
+}
+li span {
+  flex: 1;
+}
+.done {
+  text-decoration: line-through;
+  color: gray;
+}
+.delete {
+  background: #e36b79;
+}
+#clearAll {
+  margin-top: 15px;
+  background: #777;
+}
+</style>
 </head>
 <body>
-  <div class="container">
-    <h1>🌷 나의 하루 플래너</h1>
-    <p>오늘도 멋진 하루를 시작해요!</p>
+<div class="container">
+  <h1>🌷 나의 하루 플래너</h1>
+  <p>오늘도 멋진 하루를 시작해요!</p>
 
-    <div class="input-area">
-      <input id="task" placeholder="할 일을 입력하세요">
-      <button onclick="addTask()">추가</button>
-    </div>
-
-    <h2>📝 오늘의 할 일</h2>
-    <ul id="list"></ul>
+  <div class="input-area">
+    <input id="taskInput" placeholder="할 일을 입력하세요">
+    <button onclick="addTask()">추가</button>
   </div>
 
-  <script>
-    let tasks = JSON.parse(
-      localStorage.getItem("myTasks") || "[]"
-    );
+  <h2>📝 오늘의 할 일</h2>
+  <ul id="taskList"></ul>
 
-    function saveTasks() {
-      localStorage.setItem(
-        "myTasks",
-        JSON.stringify(tasks)
-      );
-    }
+  <button id="clearAll" onclick="clearTasks()">전체 삭제</button>
+</div>
 
-    function addTask() {
-      const input = document.getElementById("task");
-      const text = input.value.trim();
+<script>
+let tasks = JSON.parse(localStorage.getItem("myTasks") || "[]");
 
-      if (!text) {
-        alert("할 일을 입력해주세요!");
-        return;
-      }
+function saveTasks() {
+  localStorage.setItem("myTasks", JSON.stringify(tasks));
+}
 
-      tasks.push({
-        text: text,
-        done: false
-      });
+function renderTasks() {
+  const list = document.getElementById("taskList");
+  list.innerHTML = "";
 
-      input.value = "";
+  tasks.forEach((task, index) => {
+    const li = document.createElement("li");
+
+    const check = document.createElement("input");
+    check.type = "checkbox";
+    check.checked = task.done;
+
+    check.onchange = () => {
+      tasks[index].done = check.checked;
       saveTasks();
-      showTasks();
-    }
+      renderTasks();
+    };
 
-    function toggleTask(index) {
-      tasks[index].done = !tasks[index].done;
+    const span = document.createElement("span");
+    span.textContent = task.text;
+    if (task.done) span.className = "done";
+
+    const del = document.createElement("button");
+    del.textContent = "삭제";
+    del.className = "delete";
+
+    del.onclick = () => {
+      tasks.splice(index, 1);
       saveTasks();
-      showTasks();
-    }
+      renderTasks();
+    };
 
-    function deleteTask(index) {
-      if (confirm("이 할 일을 삭제할까요?")) {
-        tasks.splice(index, 1);
-        saveTasks();
-        showTasks();
-      }
-    }
+    li.append(check, span, del);
+    list.appendChild(li);
+  });
+}
 
-    function showTasks() {
-      const list = document.getElementById("list");
-      list.innerHTML = "";
+function addTask() {
+  const input = document.getElementById("taskInput");
+  const text = input.value.trim();
 
-      tasks.forEach((task, index) => {
-        const li = document.createElement("li");
+  if (!text) {
+    alert("할 일을 입력하세요!");
+    return;
+  }
 
-        const check = document.createElement("input");
-        check.type = "checkbox";
-        check.checked = task.done;
-        check.onchange = () => toggleTask(index);
+  tasks.push({ text: text, done: false });
+  input.value = "";
+  saveTasks();
+  renderTasks();
+}
 
-        const span = document.createElement("span");
-        span.textContent = task.text;
-        if (task.done) span.className = "done";
+function clearTasks() {
+  if (!confirm("모든 할 일을 삭제할까요?")) return;
+  tasks = [];
+  saveTasks();
+  renderTasks();
+}
 
-        const del = document.createElement("button");
-        del.textContent = "삭제";
-        del.className = "delete";
-        del.onclick = () => deleteTask(index);
+document.getElementById("taskInput").addEventListener("keydown", e => {
+  if (e.key === "Enter") addTask();
+});
 
-        li.append(check, span, del);
-        list.appendChild(li);
-      });
-    }
-
-    showTasks();
-  </script>
+renderTasks();
+</script>
 </body>
 </html>
