@@ -13,75 +13,101 @@ body {
 }
 .container {
   max-width: 600px;
-  margin: auto;
+  margin: 0 auto;
   background: white;
-  padding: 28px;
-  border-radius: 25px;
+  padding: 25px;
+  border-radius: 20px;
+  box-shadow: 0 4px 15px #ddd;
 }
-h1 { color: #8065db; }
+h1 {
+  color: #8065db;
+  text-align: center;
+}
+.date {
+  text-align: center;
+  color: #777;
+  margin-bottom: 25px;
+}
 .input-area {
   display: flex;
-  gap: 6px;
+  gap: 8px;
 }
 input {
   flex: 1;
   min-width: 0;
-  padding: 15px;
+  padding: 13px;
   font-size: 16px;
+  border: 1px solid #ddd;
+  border-radius: 10px;
 }
 button {
+  padding: 12px 16px;
   background: #8065db;
   color: white;
   border: none;
   border-radius: 10px;
-  padding: 12px;
-  cursor: pointer;
+  font-size: 15px;
 }
-ul { padding-left: 22px; }
+ul {
+  padding: 0;
+  list-style: none;
+}
 li {
-  margin: 18px 0;
   display: flex;
   align-items: center;
   gap: 10px;
-  overflow-wrap: anywhere;
+  padding: 13px 5px;
+  border-bottom: 1px solid #eee;
 }
 li span {
   flex: 1;
+  overflow-wrap: anywhere;
 }
-.done {
+li.done span {
   text-decoration: line-through;
-  color: gray;
+  color: #aaa;
 }
 .delete {
-  background: #e36b79;
+  background: #ff7777;
+  padding: 8px 12px;
 }
-#clearAll {
-  margin-top: 15px;
-  background: #777;
+#count {
+  color: #8065db;
+  text-align: center;
+  margin-top: 20px;
 }
 </style>
 </head>
 <body>
+
 <div class="container">
-  <h1>🌷 나의 하루 플래너</h1>
-  <p>오늘도 멋진 하루를 시작해요!</p>
+  <h1>🌸 나의 하루 플래너</h1>
+  <div class="date" id="today"></div>
 
   <div class="input-area">
-    <input id="taskInput" placeholder="할 일을 입력하세요">
+    <input id="taskInput"
+      type="text"
+      placeholder="오늘 할 일을 입력하세요">
     <button onclick="addTask()">추가</button>
   </div>
 
-  <h2>📝 오늘의 할 일</h2>
   <ul id="taskList"></ul>
-
-  <button id="clearAll" onclick="clearTasks()">전체 삭제</button>
+  <div id="count">오늘의 할 일 0개</div>
 </div>
 
 <script>
-let tasks = JSON.parse(localStorage.getItem("myTasks") || "[]");
+document.getElementById("today").textContent =
+  new Date().toLocaleDateString("ko-KR");
+
+let tasks = JSON.parse(
+  localStorage.getItem("myTasks") || "[]"
+);
 
 function saveTasks() {
-  localStorage.setItem("myTasks", JSON.stringify(tasks));
+  localStorage.setItem(
+    "myTasks",
+    JSON.stringify(tasks)
+  );
 }
 
 function renderTasks() {
@@ -91,33 +117,38 @@ function renderTasks() {
   tasks.forEach((task, index) => {
     const li = document.createElement("li");
 
-    const check = document.createElement("input");
-    check.type = "checkbox";
-    check.checked = task.done;
+    if (task.done) li.classList.add("done");
 
-    check.onchange = () => {
-      tasks[index].done = check.checked;
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = task.done;
+
+    checkbox.addEventListener("change", () => {
+      tasks[index].done = checkbox.checked;
       saveTasks();
       renderTasks();
-    };
+    });
 
     const span = document.createElement("span");
     span.textContent = task.text;
-    if (task.done) span.className = "done";
 
     const del = document.createElement("button");
     del.textContent = "삭제";
     del.className = "delete";
 
-    del.onclick = () => {
+    del.addEventListener("click", () => {
       tasks.splice(index, 1);
       saveTasks();
       renderTasks();
-    };
+    });
 
-    li.append(check, span, del);
+    li.append(checkbox, span, del);
     list.appendChild(li);
   });
+
+  document.getElementById("count").textContent =
+    "오늘의 할 일 " + tasks.length + "개 / 완료 " +
+    tasks.filter(t => t.done).length + "개";
 }
 
 function addTask() {
@@ -125,28 +156,24 @@ function addTask() {
   const text = input.value.trim();
 
   if (!text) {
-    alert("할 일을 입력하세요!");
+    alert("할 일을 입력해 주세요!");
     return;
   }
 
   tasks.push({ text: text, done: false });
   input.value = "";
+
   saveTasks();
   renderTasks();
 }
 
-function clearTasks() {
-  if (!confirm("모든 할 일을 삭제할까요?")) return;
-  tasks = [];
-  saveTasks();
-  renderTasks();
-}
-
-document.getElementById("taskInput").addEventListener("keydown", e => {
-  if (e.key === "Enter") addTask();
-});
+document.getElementById("taskInput")
+  .addEventListener("keydown", event => {
+    if (event.key === "Enter") addTask();
+  });
 
 renderTasks();
 </script>
+
 </body>
 </html>
